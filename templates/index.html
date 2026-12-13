@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>InsureAI | Insurance Fraud Detection</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/effects.js') }}" defer></script>
+</head>
+
+<body>
+
+{% macro choice(name, text, selected) %}
+<div class="field">
+    <label for="{{ name }}">{{ text }}</label>
+    <select id="{{ name }}" name="{{ name }}">
+        {% for value in options[name] %}
+        <option value="{{ value }}" {% if value == selected %}selected{% endif %}>
+            {{ value }}
+        </option>
+        {% endfor %}
+    </select>
+</div>
+{% endmacro %}
+
+{% macro number(name, text, value, step="1") %}
+<div class="field">
+    <label for="{{ name }}">{{ text }}</label>
+    <input
+        type="number"
+        id="{{ name }}"
+        name="{{ name }}"
+        min="0"
+        step="{{ step }}"
+        value="{{ value }}"
+        required
+    >
+</div>
+{% endmacro %}
+
+<div class="background-grid" aria-hidden="true"></div>
+<div class="scan-line" aria-hidden="true"></div>
+<div class="ambient-orb orb-one" aria-hidden="true"></div>
+<div class="ambient-orb orb-two" aria-hidden="true"></div>
+
+<canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+<div class="page-wrapper">
+
+    <nav class="topbar">
+        <div class="brand">
+            <div class="brand-icon">✦</div>
+            <span>InsureAI</span>
+        </div>
+
+        <div class="topbar-tag">CLAIM INTELLIGENCE SYSTEM</div>
+
+        <div class="status-indicator">
+            <span class="status-dot"></span>
+            SYSTEM ONLINE
+        </div>
+    </nav>
+
+    <main class="main-card">
+
+        <header>
+            <span class="eyebrow">✦ AI-POWERED FRAUD DETECTION</span>
+
+            <h1>
+                Insurance Claim
+                <span>Intelligence</span>
+            </h1>
+
+            <p class="intro">
+                Submit insurance claim information to analyze
+                potential fraudulent activity using machine learning.
+            </p>
+        </header>
+
+        {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form action="/result" method="POST">
+
+            <!-- POLICY -->
+
+            <section class="form-section">
+
+                <div class="section-heading">
+                    <div class="section-icon">▣</div>
+                    <div>
+                        <h2>Policy Information</h2>
+                        <p class="intro">Insurance policy details</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    {{ number("months_as_customer", "Months as customer", 80) }}
+
+                    {{ choice("policy_state", "Policy state", "OH") }}
+
+                    {{ choice("policy_csl", "Policy CSL (coverage limits)", "250/500") }}
+
+                    {{ number("policy_deductable", "Policy deductible", 1000) }}
+
+                    {{ number("policy_annual_premium", "Policy annual premium", 1200, "any") }}
+
+                    {{ number("umbrella_limit", "Umbrella limit", 0) }}
+
+                </div>
+            </section>
+
+            <!-- INSURED PERSON -->
+
+            <section class="form-section">
+
+                <div class="section-heading">
+                    <div class="section-icon">◉</div>
+                    <div>
+                        <h2>Insured Person</h2>
+                        <p class="intro">Personal and financial information</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    {{ choice("insured_sex", "Sex", "FEMALE") }}
+
+                    {{ choice("insured_education_level", "Education level", "Bachelors") }}
+
+                    {{ choice("insured_occupation", "Occupation", "sales") }}
+
+                    {{ choice("insured_hobbies", "Hobbies", "reading") }}
+
+                    {{ number("capital_gains", "Capital gains", 0) }}
+
+                    {{ number("capital_loss", "Capital loss", 0) }}
+
+                </div>
+            </section>
+
+            <!-- INCIDENT -->
+
+            <section class="form-section">
+
+                <div class="section-heading">
+                    <div class="section-icon">⌁</div>
+                    <div>
+                        <h2>Incident Information</h2>
+                        <p class="intro">Details related to the insurance incident</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    {{ choice("incident_type", "Incident type", "Single Vehicle Collision") }}
+
+                    {{ choice("collision_type", "Collision type", "Front Collision") }}
+
+                    {{ choice("incident_severity", "Incident severity", "Minor Damage") }}
+
+                    {{ choice("authorities_contacted", "Authorities contacted", "Police") }}
+
+                    {{ choice("incident_state", "Incident state", "NY") }}
+
+                    {{ number("number_of_vehicles_involved", "Number of vehicles involved", 1) }}
+
+                    {{ choice("property_damage", "Property damage", "NO") }}
+
+                    {{ number("bodily_injuries", "Bodily injuries", 0) }}
+
+                    {{ number("witnesses", "Number of witnesses", 1) }}
+
+                    {{ choice("police_report_available", "Police report available", "YES") }}
+
+                    {{ number("vehicle_claim", "Vehicle claim amount", 2500, "any") }}
+
+                </div>
+            </section>
+
+            <button type="submit" class="primary-button">
+                ✦ Analyze Insurance Claim
+            </button>
+
+        </form>
+
+        <div style="text-align:center; margin-top:24px;">
+            <a href="/monitoring" class="secondary-link">
+                Open Monitoring Dashboard →
+            </a>
+        </div>
+
+        <footer class="page-footer">
+            InsureAI · Machine Learning Fraud Detection System
+            <br>
+            Predictions are estimates and require appropriate review.
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

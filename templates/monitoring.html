@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Model Monitoring | InsureAI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Chart.js for real monitoring charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="{{ url_for('static', filename='js/effects.js') }}" defer></script>
+</head>
+
+<body>
+
+<div class="background-grid" aria-hidden="true"></div>
+<div class="scan-line" aria-hidden="true"></div>
+<div class="ambient-orb orb-one" aria-hidden="true"></div>
+<div class="ambient-orb orb-two" aria-hidden="true"></div>
+
+<canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+<div class="page-wrapper">
+
+    <nav class="topbar">
+        <div class="brand">
+            <div class="brand-icon">✦</div>
+            <span>InsureAI</span>
+        </div>
+
+        <div class="topbar-tag">MODEL ANALYTICS CENTER</div>
+
+        <div class="status-indicator">
+            <span class="status-dot"></span>
+            MONITORING ACTIVE
+        </div>
+    </nav>
+
+    <main class="dashboard-card">
+
+        <!-- Header -->
+
+        <header class="dashboard-header">
+            <span class="eyebrow">✦ SYSTEM INTELLIGENCE CENTER</span>
+
+            <h1>
+                Model <span>Monitoring</span>
+            </h1>
+
+            <p class="intro">
+                Monitor prediction activity, model outputs,
+                processing performance and recent claim records.
+            </p>
+        </header>
+
+        <!-- Original Statistics -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">▦</div>
+                <div class="stat-label">Total Prediction Requests</div>
+                <div class="stat-number">{{ stats.total }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✓</div>
+                <div class="stat-label">Successful Predictions</div>
+                <div class="stat-number ok-text">{{ stats.success }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⚠</div>
+                <div class="stat-label">Fraud Predictions</div>
+                <div class="stat-number fraud-text">{{ stats.fraud }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">○</div>
+                <div class="stat-label">Not-Fraud Predictions</div>
+                <div class="stat-number ok-text">{{ stats.not_fraud }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✕</div>
+                <div class="stat-label">Failed Requests</div>
+                <div class="stat-number">{{ stats.failed }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">◈</div>
+                <div class="stat-label">Fraud Prediction Percentage</div>
+                <div class="stat-number fraud-text">
+                    {{ stats.fraud_percent }}%
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">◷</div>
+                <div class="stat-label">Average Processing Time</div>
+                <div class="stat-number">
+                    {{ stats.avg_ms }} <span style="font-size:13px;">ms</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Original Fraud Percentage -->
+
+        <section class="probability-panel">
+
+            <div class="probability">
+                <span>Fraud Prediction Percentage</span>
+                <strong>{{ stats.fraud_percent }}%</strong>
+            </div>
+
+            <div class="progress-track">
+                <div
+                    class="progress-fill"
+                    style="--progress: {{ stats.fraud_percent }}%;"
+                ></div>
+            </div>
+
+            <p class="note" style="margin-top:14px;">
+                Fraud percentage = fraud predictions / successful predictions.
+            </p>
+
+        </section>
+
+        <!-- Important Explanation -->
+
+        <section class="note">
+            <strong>Important:</strong>
+            These statistics describe what the model predicted,
+            not whether the predictions were correct.
+            The real outcome of the submitted insurance claims is unknown.
+        </section>
+
+        <!-- NEW: Analytics Charts -->
+
+        <section class="analytics-section">
+
+            <div class="section-heading">
+                <div class="section-icon">◈</div>
+
+                <div>
+                    <h2>Prediction Analytics</h2>
+                    <p class="intro">
+                        Visual analysis based on recorded model predictions.
+                    </p>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+
+                <!-- Prediction Distribution -->
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Prediction Distribution</h3>
+                        <span class="chart-tag">ALL RECORDS</span>
+                    </div>
+
+                    <p class="chart-description">
+                        Distribution of successful Fraud and Not fraud predictions.
+                    </p>
+
+                    <div class="chart-container">
+                        <canvas id="predictionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Daily Fraud Trend -->
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Daily Prediction Trend</h3>
+                        <span class="chart-tag">BY DATE</span>
+                    </div>
+
+                    <p class="chart-description">
+                        Daily number of Fraud and Not fraud predictions.
+                    </p>
+
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- NEW: Key Insights -->
+
+        <section class="insights-section">
+
+            <div class="section-heading">
+                <div class="section-icon">✦</div>
+
+                <div>
+                    <h2>Key Insights</h2>
+                    <p class="intro">
+                        Automatically extracted from recorded predictions.
+                    </p>
+                </div>
+            </div>
+
+            <div class="insights-grid">
+
+                <div class="insight-card">
+                    <div class="insight-label">Highest Fraud Probability</div>
+
+                    <div class="insight-value fraud-text">
+                        {% if insights.highest_probability_id is not none %}
+                            {{ insights.highest_probability }}%
+                        {% else %}
+                            --
+                        {% endif %}
+                    </div>
+
+                    <p class="insight-description">
+                        {% if insights.highest_probability_id is not none %}
+                            Prediction ID #{{ insights.highest_probability_id }}
+                        {% else %}
+                            No successful predictions available yet.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-label">High-Risk Predictions</div>
+
+                    <div class="insight-value">
+                        {{ insights.high_risk_count }}
+                    </div>
+
+                    <p class="insight-description">
+                        Predictions with fraud probability of 70% or higher.
+                    </p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-label">Successful Predictions</div>
+
+                    <div class="insight-value ok-text">
+                        {{ stats.success }}
+                    </div>
+
+                    <p class="insight-description">
+                        Successfully processed prediction requests.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Chart Data -->
+
+        <script id="distribution-data" type="application/json">
+            {{ distribution | tojson }}
+        </script>
+
+        <script id="trend-data" type="application/json">
+            {{ fraud_trend | tojson }}
+        </script>
+
+        <!-- Recent Records -->
+
+        <section class="result-details">
+
+            <div class="section-heading">
+                <div class="section-icon">▤</div>
+
+                <div>
+                    <h2>Recent Prediction Records</h2>
+                    <p class="intro">Last 20 prediction requests</p>
+                </div>
+            </div>
+
+            {% if records %}
+
+            <!-- NEW: Search and Filters -->
+
+            <div class="table-toolbar">
+
+                <div class="search-box">
+                    <label for="recordSearch">Search by ID</label>
+                    <input
+                        type="search"
+                        id="recordSearch"
+                        placeholder="Enter prediction ID..."
+                    >
+                </div>
+
+                <div class="filter-box">
+                    <label for="recordFilter">Filter records</label>
+                    <select id="recordFilter">
+                        <option value="all">All Records</option>
+                        <option value="Fraud">Fraud</option>
+                        <option value="Not fraud">Not Fraud</option>
+                        <option value="failed">Failed</option>
+                    </select>
+                </div>
+
+                <div class="sort-box">
+                    <label for="recordSort">Sort by</label>
+                    <select id="recordSort">
+                        <option value="newest">Latest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="highest">Highest Probability</option>
+                        <option value="lowest">Lowest Probability</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="records-count" id="recordsCount">
+                Showing {{ records|length }} records
+            </div>
+
+            <div class="table-wrap">
+
+                <table id="predictionTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Prediction</th>
+                            <th>Fraud Probability</th>
+                            <th>Processing (ms)</th>
+                            <th>Inputs</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="predictionTableBody">
+
+                        {% for r in records %}
+                        <tr
+                            data-id="{{ r.id }}"
+                            data-status="{{ r.status }}"
+                            data-prediction="{{ r.prediction or '' }}"
+                            data-probability="{{ r.probability if r.probability is not none else -1 }}"
+                            data-timestamp="{{ r.timestamp }}"
+                        >
+
+                            <td>{{ r.id }}</td>
+
+                            <td>{{ r.timestamp }}</td>
+
+                            <td>
+                                {% if r.status == 'success' %}
+                                    <span class="ok-text">● {{ r.status }}</span>
+                                {% else %}
+                                    <span class="fraud-text">● {{ r.status }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="{{ 'fraud-text' if r.prediction == 'Fraud' else 'ok-text' }}">
+                                {{ r.prediction or '-' }}
+                            </td>
+
+                            <td>
+                                {{ r.probability ~ '%' if r.probability is not none else '-' }}
+                            </td>
+
+                            <td>
+                                {{ '%.2f'|format(r.processing_ms) if r.processing_ms is not none else '-' }}
+                            </td>
+
+                            <td>
+                                <details>
+                                    <summary style="cursor:pointer; color:var(--cyan);">
+                                        View Inputs
+                                    </summary>
+
+                                    <div class="inputs">
+                                        {{ r.inputs }}
+                                    </div>
+                                </details>
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div class="empty-state" id="noFilteredRecords" hidden>
+                <div style="font-size:35px; margin-bottom:12px;">◎</div>
+                <h3>No Matching Records</h3>
+                <p>Try changing your search or filter criteria.</p>
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+                <div style="font-size:35px; margin-bottom:12px;">◎</div>
+                <h3>No Prediction Records</h3>
+                <p>No prediction requests have been recorded yet.</p>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <div style="text-align:center; margin-top:28px;">
+            <a href="/" class="secondary-link">
+                ← Back to the Form
+            </a>
+        </div>
+
+        <footer class="page-footer">
+            InsureAI · Model Monitoring System
+            <br>
+            Monitoring model predictions and processing performance.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

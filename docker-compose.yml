@@ -1,0 +1,10 @@
+
+services:
+  insureai:
+    build: .
+    container_name: insureai_app
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./monitoring.db:/app/monitoring.db
+    restart: unless-stopped
